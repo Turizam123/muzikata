@@ -749,11 +749,13 @@ const categoryCoverState=new Map();
 function categoryLast(cat,id){try{const key='angel-category-cover-'+cat;if(id!==undefined)localStorage.setItem(key,id);else return localStorage.getItem(key)}catch(e){}return null}
 function categoryPick(cat,state){
  const pool=songs.filter(s=>s.category===cat);
- const premieres=pool.filter(s=>{const age=smartAge(s);return age!==null&&age<SMART_PREMIERE_MS}).sort((a,b)=>Date.parse(b.addedAt)-Date.parse(a.addedAt));
- if(premieres.length)return premieres[0].id;
- if(!pool.length)return categoryVisuals[cat];
- if(pool.length===1)return pool[0].id;
- const ids=pool.map(s=>s.id);
+ const fresh=pool.filter(smartIsFresh);
+ const eligible=fresh.length?fresh:pool;
+ const ids=eligible.map(s=>s.id);
+ const key=JSON.stringify(ids.slice().sort());
+ if(state.poolKey!==key){state.poolKey=key;state.remaining=[];}
+ if(!ids.length)return categoryVisuals[cat];
+ if(ids.length===1)return ids[0];
  state.remaining=state.remaining.filter(id=>ids.includes(id)&&id!==state.id);
  if(!state.remaining.length)state.remaining=ids.filter(id=>id!==state.id);
  return state.remaining.splice(Math.floor(Math.random()*state.remaining.length),1)[0];
