@@ -1,3 +1,4 @@
+
 name: "04 — Изпрати чакащи Push известия (ръчно)"
 
 on:
@@ -13,16 +14,23 @@ concurrency:
 jobs:
   send-pending:
     runs-on: ubuntu-latest
+
     steps:
       - name: Изтегли файловете на проекта
         uses: actions/checkout@v4
         with:
+          ref: main
+          fetch-depth: 0
           persist-credentials: true
 
       - name: Настрой Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Синхронизирай актуалния регистър
+        run: |
+          git pull --ff-only origin main
 
       - name: Провери регистъра и скрипта
         run: |
@@ -38,20 +46,42 @@ jobs:
         run: node scripts/send-new-video-push.mjs
 
       - name: Запиши резултата в регистъра
-        if: always() && steps.push.outcome != 'skipped'
+        if: always() && (steps.push.outcome == 'success' || steps.push.outcome == 'failure')
         run: |
           git config user.name "angel-smart-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add push-notified-ids.json
+
           if git diff --cached --quiet; then
             echo "Няма промени в регистъра."
-          else
-            git commit -m "ANGEL SMART: резултат от ръчно Push изпращане"
-            git push
+            exit 0
           fi
 
+          git commit -m "ANGEL SMART: резултат от ръчно Push изпращане"
+
+          for attempt in 1 2 3; do
+            echo "Опит за запис на Push регистъра: $attempt"
+
+            if ! git pull --rebase origin main; then
+              git rebase --abort || true
+              echo "Конфликт в Push регистъра."
+              exit 1
+            fi
+
+            if git push origin HEAD:main; then
+              echo "Push регистърът е записан успешно."
+              exit 0
+            fi
+
+            sleep 5
+          done
+
+          echo "Регистърът не е записан след 3 опита."
+          exit 1
+
       - name: Провери резултата
-        if: steps.push.outcome == 'failure'
+        if: always() && steps.push.outcome == 'failure'
         run: |
           echo "Има неуспешни Push изпращания. Провери логовете и pending записите."
           exit 1
