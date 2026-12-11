@@ -1,3 +1,4 @@
+
 name: "02 — Одобри и публикувай (ръчно)"
 
 on:
@@ -24,6 +25,8 @@ jobs:
       - name: Изтегли файловете на проекта
         uses: actions/checkout@v4
         with:
+          ref: main
+          fetch-depth: 0
           persist-credentials: true
 
       - name: Изтегли предварително проверения каталог
@@ -38,6 +41,7 @@ jobs:
               exit 1
               ;;
           esac
+
           gh run download "$RUN_ID" \
             --name angel-smart-preview \
             --dir preview
@@ -47,39 +51,89 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Синхронизирай актуалния каталог
+        run: |
+          git pull --ff-only origin main
+
       - name: Провери одобрения каталог
         run: node scripts/publish-approved.mjs
 
       - name: Публикувай каталога и регистъра за известия
+        id: publish_catalog
         run: |
           git config user.name "angel-smart-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add music-catalog.json push-notified-ids.json
+
           if git diff --cached --quiet; then
             echo "Няма промени за публикуване."
           else
             git commit -m "ANGEL SMART: ръчно одобрен каталог"
-            git push
+
+            for attempt in 1 2 3; do
+              echo "Опит за публикуване: $attempt"
+
+              if ! git pull --rebase origin main; then
+                git rebase --abort || true
+                echo "Конфликт в каталога. Публикуването е прекратено."
+                exit 1
+              fi
+
+              if git push origin HEAD:main; then
+                echo "Каталогът е публикуван успешно."
+                exit 0
+              fi
+
+              sleep 5
+            done
+
+            echo "Публикуването е неуспешно след 3 опита."
+            exit 1
           fi
 
       - name: Изпрати Push само за новите клипове
         id: push
+        if: steps.publish_catalog.outcome == 'success'
         continue-on-error: true
         env:
           PUSH_ADMIN_SECRET: ${{ secrets.PUSH_ADMIN_SECRET }}
         run: node scripts/send-new-video-push.mjs
 
       - name: Запиши резултата от Push известията
-        if: always() && steps.push.outcome != 'skipped'
+        if: always() && steps.publish_catalog.outcome == 'success' && (steps.push.outcome == 'success' || steps.push.outcome == 'failure')
         run: |
           git add push-notified-ids.json
-          if ! git diff --cached --quiet; then
-            git commit -m "ANGEL SMART: актуализирай Push регистъра"
-            git push
+
+          if git diff --cached --quiet; then
+            echo "Няма промени в Push регистъра."
+            exit 0
           fi
 
+          git commit -m "ANGEL SMART: актуализирай Push регистъра"
+
+          for attempt in 1 2 3; do
+            echo "Опит за запис на Push регистъра: $attempt"
+
+            if ! git pull --rebase origin main; then
+              git rebase --abort || true
+              echo "Конфликт в Push регистъра."
+              exit 1
+            fi
+
+            if git push origin HEAD:main; then
+              echo "Push регистърът е записан успешно."
+              exit 0
+            fi
+
+            sleep 5
+          done
+
+          echo "Push регистърът не е записан след 3 опита."
+          exit 1
+
       - name: Провери резултата от Push
-        if: steps.push.outcome == 'failure'
+        if: always() && steps.publish_catalog.outcome == 'success' && steps.push.outcome == 'failure'
         run: |
-          echo "Push изпращането има грешки. Провери логовете; pending записите са запазени."
+          echo "Push изпращането има грешки. Провери логовете и регистъра."
           exit 1
