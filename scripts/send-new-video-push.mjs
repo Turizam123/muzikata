@@ -212,6 +212,7 @@ for (let i = 0; i < MAX_CHECKS; i++) {
       if (availableCount === pending.length) {
         break;
       }
+
     } else {
       console.log(
         'Сайтът върна HTTP ' + response.status
@@ -301,7 +302,8 @@ for (const video of ready) {
       body: JSON.stringify({
         title,
         body,
-        url: '/Smart-v1.html'
+        url: '/Smart-v1.html',
+        notification_key: 'video:' + video.id
       }),
 
       signal: AbortSignal.timeout(PUSH_TIMEOUT)
