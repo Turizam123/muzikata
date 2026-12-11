@@ -1406,48 +1406,80 @@ renderPersonal();
  const endpoint='https://cmiylzpmpwqbacjoqtkx.supabase.co/functions/v1/angel-smart-subscribe';
  const tokenKey='angel-smart-push-token-v1';
  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
- const isMobile=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+ const ua=navigator.userAgent||'';
+ const tablet=/iPad|Tablet|PlayBook|Silk/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua))||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const isMobile=()=>/iPhone|iPad|iPod|Android/i.test(ua)||tablet;
  if(!isStandalone()||!isMobile()||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
  button.style.display='inline-flex';
- let busy=false,registration=null;
+ let busy=false,registration=null,confirmed=false;
  const api=async data=>{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'});
-   const result=await response.json();
-   if(!response.ok)throw new Error(result.error||'HTTP '+response.status);
-   return result;
+   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);
+   try{
+     const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',signal:controller.signal});
+     const result=await response.json();
+     if(!response.ok){const error=new Error(result.error||'HTTP '+response.status);error.status=response.status;throw error;}
+     return result;
+   }finally{clearTimeout(timer)}
  };
  const keyBytes=key=>{const pad='='.repeat((4-key.length%4)%4);const raw=atob((key+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0))};
- const token=()=>localStorage.getItem(tokenKey);
+ const token=()=>{const t=localStorage.getItem(tokenKey);return t&&/^[a-f0-9]{64}$/i.test(t)?t:null};
  const newToken=()=>{const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);const value=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem(tokenKey,value);return value};
- const setOn=on=>{button.classList.toggle('is-on',on);button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'Изключи известия':'Включи известия');button.title=on?'Известията са включени':'Включи известия'};
- const refreshCount=async()=>{try{const result=await api({action:'count'});countNode.textContent=String(result.count??0)}catch(e){console.warn('ANGEL SMART push count:',e)}};
- const refresh=async()=>{try{registration=registration||await navigator.serviceWorker.register('/angel-smart-push-sw.js',{scope:'/'});const sub=await registration.pushManager.getSubscription();setOn(Boolean(sub&&token()));await refreshCount()}catch(e){console.warn('ANGEL SMART push unavailable:',e);button.style.display='none'}};
+ const setOn=on=>{confirmed=on;button.classList.toggle('is-on',on);button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'Изключи известия':'Включи известия');button.title=on?'Известията са включени':'Включи известия'};
+ const refreshCount=async()=>{try{const result=await api({action:'count'});if(countNode)countNode.textContent=String(result.count??0)}catch(e){console.warn('ANGEL SMART push count:',e)}};
+ const ready=async()=>{
+   registration=registration||await navigator.serviceWorker.register('/angel-smart-push-sw.js',{scope:'/'});
+   let timer;
+   try{const active=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Service Worker не е активен.')),15000)})]);
+     if(active.scope!==registration.scope||!active.active||new URL(active.active.scriptURL).pathname!=='/angel-smart-push-sw.js')throw new Error('Неочакван Service Worker.');
+     return active;
+   }finally{clearTimeout(timer)}
+ };
+ const publicKey=async()=>{const config=await api({action:'config'});if(typeof config.publicKey!=='string')throw new Error('Липсва публичният VAPID ключ.');const key=keyBytes(config.publicKey);if(key.length!==65||key[0]!==4)throw new Error('Невалиден VAPID ключ.');return key};
+ const matches=(sub,key)=>{const old=sub.options&&sub.options.applicationServerKey;if(!old)return null;const bytes=new Uint8Array(old);return bytes.length===key.length&&bytes.every((v,i)=>v===key[i])};
+ const claim=async(sub,t)=>{const result=await api({action:'subscribe',subscription:sub.toJSON(),token:t,device_type:tablet?'tab':'app'});if(result.ok!==true)throw new Error('Регистрацията не е потвърдена.');};
+ const sync=async()=>{
+   const reg=await ready();const sub=await reg.pushManager.getSubscription();const t=token();
+   if(Notification.permission!=='granted'||!sub||!t){setOn(false);return;}
+   const key=await publicKey();
+   if(matches(sub,key)===false){setOn(false);button.title='Натисни за обновяване на известията';return;}
+   await claim(sub,t);setOn(true);
+ };
+ const refresh=async()=>{if(busy)return;busy=true;button.disabled=true;
+   try{await sync()}catch(e){setOn(false);button.title='Натисни за повторна проверка на известията';console.warn('ANGEL SMART push sync:',e)}
+   finally{await refreshCount();busy=false;button.disabled=false}
+ };
  button.addEventListener('click',async()=>{
    if(busy)return;busy=true;button.disabled=true;
    try{
-     registration=registration||await navigator.serviceWorker.register('/angel-smart-push-sw.js',{scope:'/'});
-     const existing=await registration.pushManager.getSubscription();
-     if(existing&&token()){
-       await api({action:'unsubscribe',endpoint:existing.endpoint,token:token()});
-       await existing.unsubscribe();localStorage.removeItem(tokenKey);setOn(false);
+     const turnOff=confirmed;
+     if(!turnOff){if(Notification.permission==='denied')throw new Error('Известията са блокирани в настройките на устройството.');if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')return;}
+     const reg=await ready();let sub=await reg.pushManager.getSubscription();let t=token();
+     if(turnOff){
+       if(sub&&t){await api({action:'unsubscribe',endpoint:sub.endpoint,token:t});if(!await sub.unsubscribe()&&await reg.pushManager.getSubscription())throw new Error('Неуспешно локално изключване.');}
+       localStorage.removeItem(tokenKey);setOn(false);
      }else{
-       if(Notification.permission==='denied')throw new Error('Известията са блокирани в настройките на устройството.');
-       // Ask permission directly from the user gesture before network operations.
-       const permission=await Notification.requestPermission();
-       if(permission!=='granted')return;
-       const config=await api({action:'config'});
-       if(typeof config.publicKey!=='string'||!config.publicKey)throw new Error('Липсва публичният VAPID ключ.');
-       const subscription=existing||await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(config.publicKey)});
-       const deviceToken=token()||newToken();
-       await api({action:'subscribe',subscription:subscription.toJSON(),token:deviceToken,device_type:/iPad|Tablet/i.test(navigator.userAgent)?'tab':'app'});
+       const key=await publicKey();
+       if(sub&&(!t||matches(sub,key)===false)){
+         // Replace only this device's local subscription, never another owner's database record.
+         const previous=sub;
+         if(!await previous.unsubscribe()&&await reg.pushManager.getSubscription())throw new Error('Неуспешно обновяване на локалната регистрация.');
+         if(t){try{await api({action:'unsubscribe',endpoint:previous.endpoint,token:t})}catch(e){console.warn('ANGEL SMART old subscription cleanup:',e)}}
+         sub=null;
+       }
+       t=t||newToken();
+       sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+       try{await claim(sub,t)}catch(e){if(e.status!==409)throw e;
+         if(!await sub.unsubscribe()&&await reg.pushManager.getSubscription())throw new Error('Неуспешно възстановяване на локалната регистрация.');
+         sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});await claim(sub,t);
+       }
        setOn(true);
      }
-     await refreshCount();
-   }catch(e){console.warn('ANGEL SMART push:',e);alert('Известия ANGEL SMART: '+(e.message||'Възникна грешка.'))}
-   finally{busy=false;button.disabled=false}
+   }catch(e){setOn(false);console.warn('ANGEL SMART push:',e);alert('Известия ANGEL SMART: '+(e.message||'Възникна грешка.'))}
+   finally{await refreshCount();busy=false;button.disabled=false}
  });
  refresh();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ window.addEventListener('online',refresh);
 })();
 </script>
 
