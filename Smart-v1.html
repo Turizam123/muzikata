@@ -623,6 +623,28 @@ html.angel-ios-mobile #overlay.open #angelMobileBackEdge::after{
 @media(max-height:540px){#smartTVRail .tv-rail-card img{max-height:24vh}#smartTVRail .tv-rail-card span{min-height:0;padding:5px}}
 @keyframes tvCategoryRailRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#overlay.tv-category-rail-open #smartTVRail{animation:none}}
+/* Multi-category TV playlist; selection is independent of keyboard focus. */
+#smartTVRail .tv-rail-head{margin-bottom:clamp(7px,.6vw,14px)}
+#smartTVRail .tv-rail-tabs,#smartTVRail .tv-rail-actions{display:flex;align-items:center;gap:clamp(8px,.8vw,16px);flex-wrap:wrap}
+#smartTVRail .tv-rail-tabs{margin-bottom:clamp(10px,1vw,20px)}
+#smartTVRail .tv-rail-tabs button,#smartTVRail .tv-rail-actions button{
+ border:1px solid #d8b66a55;border-radius:999px;background:#1a1b22;color:#e9dfcc;padding:clamp(6px,.65vw,12px) clamp(12px,1.1vw,24px);font-size:clamp(13px,1.05vw,22px);font-weight:600;
+}
+#smartTVRail .tv-rail-tabs button.is-filter,#smartTVRailPlay{background:#d8b66a!important;color:#14110b!important;border-color:#f3d993!important}
+#smartTVRail .tv-rail-card{position:relative}
+#smartTVRail .tv-rail-card::after{
+ content:"";position:absolute;top:8px;right:8px;width:clamp(22px,2.1vw,38px);height:clamp(22px,2.1vw,38px);border:2px solid #f3d993;border-radius:6px;background:#14141bd9;color:#17120a;display:grid;place-items:center;font-size:clamp(16px,1.6vw,30px);font-weight:bold;box-shadow:0 2px 6px #0008;
+}
+#smartTVRail .tv-rail-card[aria-pressed="true"]::after{content:"✓";background:#f3d993}
+#smartTVRail .tv-rail-card[aria-pressed="true"]{border-color:#d8b66a}
+#smartTVRail .tv-rail-card.is-picked{border-color:#ffffff20;background:#15161e;color:#f7f2e8}
+#smartTVRail .tv-rail-card.tv-control-selected{border-color:#f3d993;background:#332919;color:#ffefcd}
+#smartTVRail .tv-rail-actions{justify-content:center;margin-top:clamp(9px,1vw,20px)}
+#smartTVRail .tv-rail-help{margin:8px 0 0}
+#smartTVRail .tv-rail-empty{grid-column:1/-1;color:#d0c3ab;text-align:center;padding:20px;margin:0}
+#smartTVRailPage{margin-left:auto;color:#d8b66a;font-size:clamp(12px,1vw,20px)}
+@media(max-height:650px){#smartTVRail .tv-rail-card img{max-height:23vh}#overlay.tv-category-rail-open #smartTVRail{padding-top:12px;padding-bottom:12px}#smartTVRail .tv-rail-card span{min-height:0;padding:7px}}
+
 </style>
 </head><body>
 <header><a class="brand" href="https://angeluzunov.site/" aria-label="Основен сайт"><img src="https://angeluzunov.site/AU_favicon.png" alt="AU"><div><strong>ANGEL <span id="angelDeviceWord">SMART</span></strong><small>ОФИЦИАЛНА МУЗИКАЛНА ПЛАТФОРМА</small></div></a><nav class="nav" aria-label="Главно меню"><button id="homeNav" class="active">Начало</button><button id="liveNav">▶ TV канал</button><button id="searchNav">⌕ Търсене</button><a href="https://angeluzunov.site/angel-uzunov-songs-v4.html">Каталог</a><a href="https://angeluzunov.site/fan-zone.html">Фен зона</a></nav><span id="clock" class="clock"></span><button id="angelPushControl" type="button" aria-label="Включи известия" aria-pressed="false" title="Известия ANGEL SMART"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="angelPushCount" aria-label="Брой абонати">0</span></button></header>
@@ -648,7 +670,7 @@ html.angel-ios-mobile #overlay.open #angelMobileBackEdge::after{
   </nav>
 </footer>
 <aside id="previewDock" class="preview-dock" aria-label="Автоматичен преглед без звук"><div class="preview-screen" id="previewScreen"><img id="previewPoster" alt="Преглед на клипа"></div><div class="preview-meta"><strong id="previewTitle"></strong><span>Без звук · OK за гледане</span></div></aside>
-<div id="overlay" class="player-overlay" tabindex="-1" role="dialog" aria-modal="true" aria-label="Видео плейър"><div class="player-top"><strong id="nowTitle"></strong><button id="closePlayer" aria-label="Затвори плейъра">✕ Затвори</button></div><div id="player"></div><button type="button" id="angelMobileBackEdge" aria-label="Върни се към каталога"></button><div class="player-bottom"><button id="prev">⏮ Предишен</button><button id="toggle">⏯ Пауза / Пусни</button><button id="next">Следващ ⏭</button><button type="button" id="smartTVBrowse" aria-controls="smartTVRail" aria-expanded="false" hidden>↓ Клипове</button><button id="mode">TV канал: ИЗКЛ.</button><button id="fullscreen" aria-label="Цял екран">⛶ Цял екран</button><a id="youtubeLink" class="btn" href="#" target="_blank" rel="noopener">YouTube ↗</a></div><section id="smartTVRail" aria-labelledby="smartTVRailHeading" hidden><div class="tv-rail-head"><h2 id="smartTVRailHeading"></h2><span class="tv-rail-count" id="smartTVRailCount"></span></div><div class="tv-rail-cards" id="smartTVRailCards"></div><p class="tv-rail-help">← → Избор на клип · OK Пусни · ↑ Назад към плеъра</p></section><div class="hint">Esc / Back: назад · ← →: избор на бутон · Space: пауза · OK: потвърди</div></div>
+<div id="overlay" class="player-overlay" tabindex="-1" role="dialog" aria-modal="true" aria-label="Видео плейър"><div class="player-top"><strong id="nowTitle"></strong><button id="closePlayer" aria-label="Затвори плейъра">✕ Затвори</button></div><div id="player"></div><button type="button" id="angelMobileBackEdge" aria-label="Върни се към каталога"></button><div class="player-bottom"><button id="prev">⏮ Предишен</button><button id="toggle">⏯ Пауза / Пусни</button><button id="next">Следващ ⏭</button><button type="button" id="smartTVBrowse" aria-controls="smartTVRail" aria-expanded="false" hidden>↓ Клипове</button><button id="mode">TV канал: ИЗКЛ.</button><button id="fullscreen" aria-label="Цял екран">⛶ Цял екран</button><a id="youtubeLink" class="btn" href="#" target="_blank" rel="noopener">YouTube ↗</a></div><section id="smartTVRail" aria-labelledby="smartTVRailHeading" hidden><div class="tv-rail-head"><h2 id="smartTVRailHeading">Моят TV плейлист</h2><span class="tv-rail-count" id="smartTVRailCount" aria-live="polite"></span></div><div class="tv-rail-tabs" role="group" aria-label="Категории"><button type="button" id="smartTVRailTab-all" aria-pressed="false">Всички</button><button type="button" id="smartTVRailTab-folk" aria-pressed="false">Народна музика</button><button type="button" id="smartTVRailTab-popfolk" aria-pressed="false">Поп-фолк / Кафана</button><button type="button" id="smartTVRailTab-estrada" aria-pressed="false">Естрада</button><button type="button" id="smartTVRailTab-selected" aria-pressed="false">Избрани</button><span id="smartTVRailPage"></span></div><div class="tv-rail-cards" id="smartTVRailCards"></div><div class="tv-rail-actions"><button type="button" id="smartTVRailPlay">▶ Пусни избраните</button><button type="button" id="smartTVRailClear">Изчисти</button></div><p class="tv-rail-help">← → Избор · OK Отметка / Потвърди · ↑ ↓ Категории / Действия · Back Затвори</p></section><div class="hint">Esc / Back: назад · ← →: избор на бутон · Space: пауза · OK: потвърди</div></div>
 <script>
 'use strict';
 let songs=[{"id": "FmUQEAQ6bFs", "title": "Елено, моме убаво", "category": "folk", "description": "Авторска песен, вдъхновена от красотата, мелодиката и духа на Пирин."}, {"id": "z6I9QPKcCcY", "title": "Росна зора", "category": "folk", "description": "Българска фолклорна песен с традиционно звучене и силен народен дух."}, {"id": "o_coeUCQS3A", "title": "Коле и Рада", "category": "folk", "description": "Авторска народна песен с фолклорен характер и жива българска мелодика."}, {"id": "ykNUxumIQRo", "title": "Край чешмата", "category": "folk", "description": "Фолклорна песен с атмосфера на стара българска история и традиционно звучене."}, {"id": "xq3fuN5D9D4", "title": "Искат ме мамо", "category": "folk", "description": "Авторска песен на фолклорна основа, вдъхновена от българската традиция и народната мелодика."}, {"id": "oKCgChl8jOo", "title": "При тебе, мале", "category": "folk", "description": "Емоционална народна песен с български фолклорен дух и силно послание към майката и родния дом."}, {"id": "Z2IDYGvE_1U", "title": "Богат със сърце", "category": "folk", "description": "Авторска песен на фолклорна основа за истинското богатство, човечността и доброто сърце."}, {"id": "DDewXOhINiY", "title": "Пей ми, сърце", "category": "folk", "description": "Авторска народна песен за любовта към музиката и българския дух."}, {"id": "QV5LAOTnNk4", "title": "Заспало моме край ниве", "category": "folk", "description": "Игрива народна песен с шопско звучене и хороводен ритъм."}, {"id": "b8JXU8dzJ-g", "title": "Женска хубост", "category": "folk", "description": "Народна песен, посветена на красотата и обаянието на жената."}, {"id": "mX4t0kCmKwo", "title": "Враня коня", "category": "folk", "description": "Жива народна песен, вдъхновена от българската традиция."}, {"id": "5KzXhN6djC0", "title": "Вечен стих е любовта", "category": "folk", "description": "Авторска песен на фолклорна основа, посветена на любовта."}, {"id": "lyGRz83xOSY", "title": "Не ме оставяй", "category": "popfolk", "description": "Емоционална песен за любовта, страха от раздялата и човека, който превръща света в дом."}, {"id": "mHK8o9dvHks", "title": "Кръв и огън", "category": "popfolk", "description": "Силна авторска песен за страстта, сблъсъка на чувства и любовта, която гори."}, {"id": "yOIzCb_R2hw", "title": "Сърцето ми гори", "category": "popfolk", "description": "Емоционална песен с драматично любовно послание и модерно балканско звучене."}, {"id": "Y8y7K8PmVwM", "title": "Ти си искрата", "category": "popfolk", "description": "Мелодична авторска песен за човека, който запалва надеждата и дава смисъл на чувствата."}, {"id": "MLCLaXaSneI", "title": "Без теб не мога", "category": "popfolk", "description": "Романтична песен за липсата, привързаността и любовта, без която светът остава празен."}, {"id": "TAdokYOzz38", "title": "Отключи ме", "category": "popfolk", "description": "Песен за любовта, която не се печели със сила и не се доказва само с красиви обещания."}, {"id": "IQeLGxa-s8o", "title": "Как да те забравя", "category": "popfolk", "description": "Емоционална поп-фолк песен за любовта, спомените и трудния път след раздялата."}, {"id": "BhDohIEGJjk", "title": "Остани", "category": "popfolk", "description": "Любовна поп-фолк песен за онзи миг, в който една дума може да спаси чувствата и да промени раздялата."}, {"id": "xOhCuQ7WSig", "title": "Подарявам те на него", "category": "popfolk", "description": "Балканска поп-фолк песен за раздялата и новото начало."}, {"id": "w5WpFiGzJDw", "title": "Още те искам", "category": "popfolk", "description": "Любовна поп-фолк балада за силните чувства след раздялата."}, {"id": "ruSQXz2GBo0", "title": "Очи мои", "category": "popfolk", "description": "Поп-фолк песен за любовта, която се чете в очите."}, {"id": "ahhszzBppWc", "title": "За теб бих живял", "category": "popfolk", "description": "Поп-фолк песен за отдадеността и силата на любовта."}, {"id": "H_Ry5JCuhsg", "title": "Светът е хубав, светът е чудесен", "category": "estrada", "description": "Песен по текст на Недялко Йорданов, с музика и аранжимент от Ангел Узунов."}, {"id": "gpLYgQaU1Mk", "title": "Песен за душата", "category": "estrada", "description": "„Песен за душата“ е музика, която не се слуша… а се усеща. Разказ за болката, любовта и надеждата."}, {"id": "0065BaHiJgY", "title": "Когато душите запеят", "category": "estrada", "description": "Авторска песен за силата на музиката, човешката близост и момента, в който душите говорят чрез песен."}, {"id": "03xM_dLyOwI", "title": "На стария риф", "category": "estrada", "description": "Романтична песен за първата любов, раздялата и обещанието да се върнеш там, където морето помни."}, {"id": "O69_z_k4VE0", "title": "Обич за обич", "category": "estrada", "description": "Естрадна песен за любовта и чувствата, които остават в сърцето."}, {"id": "xl7YveeK5cE", "title": "Огън и нежност", "category": "estrada", "description": "Емоционална естрадна песен за силата и нежността на любовта."}, {"id": "4ofz6UhIEZo", "title": "Шепот", "category": "estrada", "description": "Лирична песен за неизказаните чувства и спомените."}, {"id": "_xmUeCtje30", "title": "Камбана над Бояна", "category": "estrada", "description": "Естрадна песен, вдъхновена от Бояна, зората и звъна на камбаната."}, {"id": "bQqQAVKDZrQ", "title": "Ела", "category": "estrada", "description": "Мелодична естрадна песен за близостта и копнежа."}, {"id": "gOcfdcyFqs0", "title": "Бог ли ме наказа", "category": "estrada", "description": "Емоционална естрадна песен за болката и любовта."}, {"id": "zxYwyu0oaYE", "title": "Албум Луда любов 2026", "category": "other", "description": "Албум „Луда любов“ – 2026. Слушайте директно в страницата или отворете официалното видео в YouTube."}];
@@ -857,7 +879,7 @@ $('flowPrev').onclick=()=>{pauseFlow();shiftFlow(-1);resumeFlowLater()};
 $('flowNext').onclick=()=>{pauseFlow();shiftFlow(1);resumeFlowLater()};
 $('homeNav').addEventListener('click',()=>{if(activeCategory)closeCategory()});
 function draw(filter='',onlyCategory=null){const root=$('rails');root.replaceChildren();const q=filter.trim().toLocaleLowerCase('bg');let total=0;for(const [cat,label] of Object.entries(labels)){if(onlyCategory&&cat!==onlyCategory)continue;const found=songs.map((s,i)=>({...s,i})).filter(s=>s.category===cat&&(!q||s.title.toLocaleLowerCase('bg').includes(q)));if(!found.length)continue;total+=found.length;const sec=element('section','section');sec.id='category-'+cat;const head=element('div','section-head');head.append(element('h2','',label),element('span','count',found.length+' клипа'));const rail=element('div','rail');rail.setAttribute('aria-label',label);found.sort((a,b)=>smartCompare(a,b));found.forEach(s=>rail.append(tile(s.i)));sec.append(head,rail);root.append(sec)}if(!total)root.append(element('div','empty','Няма намерени песни.'));smartUpdateBadges();stopPreview()}
-function setMode(on){live=on;$('mode').textContent='TV канал: '+(live?'ВКЛ.':'ИЗКЛ.');$('mode').classList.toggle('selected',live);if(!on)smartTVRailCategory=null;smartTVRailSync()}
+function setMode(on){live=on;$('mode').textContent='TV канал: '+(live?'ВКЛ.':'ИЗКЛ.');$('mode').classList.toggle('selected',live);if(!on)smartTVRailReset();smartTVRailSync()}
 function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function syncFullscreenButton(){ $('fullscreen').textContent=isFullscreen()?'⤢ Намали екрана':'⛶ Цял екран'; }
 function revealControls(keepFocus=false){
@@ -906,19 +928,25 @@ function smartTVBuildRotation(firstIndex=null){
  }
  return order;
 }
-/* SMART TV only: browse the active category without stopping the video. */
+/* SMART TV only: temporary multi-category playlist with remote control. */
 const smartTVRailDevice=(()=>{
  const ua=navigator.userAgent||'';
  const tv=/Smart[ -]?TV|HbbTV|Tizen|Web0S|WebOS|NetCast|BRAVIA|GoogleTV|Google TV|Android TV|AFT[A-Z0-9]+|Viera|DTV|AppleTV|Roku|VIDAA|Hisense|PhilipsTV|CrKey|TV Safari|\bTV\b/i.test(ua);
  const touchTablet=/iPad|iPhone|iPod|Windows Phone/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  return tv&&!touchTablet&&!/Android.*Mobile/i.test(ua);
 })();
-let smartTVRailCategory=null,smartTVRailItems=[],smartTVRailPosition=0,smartTVRailOpen=false;
+const smartTVRailFilters=['all','folk','popfolk','estrada','selected'];
+const smartTVRailMarks=new Set();
+let smartTVRailActive=[],smartTVRailFilter='all',smartTVRailItems=[],smartTVRailPosition=0,smartTVRailOpen=false;
+let smartTVRailZone='cards',smartTVRailTabPosition=0,smartTVRailActionPosition=0;
+function smartTVRailReset(){
+ smartTVRailMarks.clear();smartTVRailActive=[];smartTVRailFilter='all';
+ smartTVRailHide(false);
+}
 function smartTVRailAvailable(){return smartTVRailDevice&&live&&SMART_TV_CATEGORIES.includes(songs[current]?.category)}
 function smartTVRailSync(){
- const available=smartTVRailAvailable();
- $('smartTVBrowse').hidden=!available;
- if(!available)smartTVRailHide(false);
+ $('smartTVBrowse').hidden=!smartTVRailAvailable();
+ if(!smartTVRailAvailable())smartTVRailHide(false);
 }
 function smartTVRailHide(restoreFocus=true){
  if(!smartTVRailOpen)return;
@@ -930,57 +958,120 @@ function smartTVRailHide(restoreFocus=true){
  if(restoreFocus&&$('overlay').classList.contains('open'))focusTV($('smartTVBrowse').hidden?$('overlay'):$('smartTVBrowse'));
 }
 function smartTVRailPool(category){
- const seen=new Set(), items=[];
- songs.forEach((s,i)=>{if(s.category===category&&!seen.has(s.id)){seen.add(s.id);items.push(i)}});
+ const seen=new Set(),items=[];
+ songs.forEach((s,i)=>{
+  if(!SMART_TV_CATEGORIES.includes(s.category)||seen.has(s.id))return;
+  if(category==='all'||category===s.category||category==='selected'&&smartTVRailMarks.has(s.id)){seen.add(s.id);items.push(i)}
+ });
  return items;
 }
-function smartTVRailRender(){
+function smartTVRailStatus(){
+ const n=smartTVRailMarks.size,active=smartTVRailActive.length;
+ $('smartTVRailCount').textContent='Избрани: '+n+(active?' · В ротация: '+active:' · Автоматична ротация');
+ $('smartTVRailPlay').textContent=n?'▶ Пусни избраните ('+n+')':'▶ Автоматична ротация';
+}
+function smartTVRailActions(){return [$('smartTVRailPlay'),$('smartTVRailClear')]}
+function smartTVRailTabs(){return smartTVRailFilters.map(cat=>$('smartTVRailTab-'+cat))}
+function smartTVRailFocus(){
+ let el;
+ if(smartTVRailZone==='tabs')el=smartTVRailTabs()[smartTVRailTabPosition];
+ else if(smartTVRailZone==='actions')el=smartTVRailActions()[smartTVRailActionPosition];
+ else el=$('smartTVRailCards').querySelector('[data-rail-position="'+smartTVRailPosition+'"]');
+ if(!el){smartTVRailZone='actions';smartTVRailActionPosition=0;el=$('smartTVRailPlay')}
+ focusTV(el);
+}
+function smartTVRailRender(doFocus=true){
  const cards=$('smartTVRailCards'),count=smartTVRailItems.length;
- cards.replaceChildren();
- $('smartTVRailCount').textContent=(smartTVRailPosition+1)+' / '+count;
- const start=Math.max(0,Math.min(smartTVRailPosition-2,count-5));
- for(let pos=start;pos<Math.min(start+5,count);pos++){
-  const i=smartTVRailItems[pos],song=songs[i],b=element('button','tv-rail-card');
-  b.type='button';b.dataset.railPosition=String(pos);b.setAttribute('aria-label','Пусни '+song.title);b.tabIndex=pos===smartTVRailPosition?0:-1;
-  b.classList.toggle('is-picked',pos===smartTVRailPosition);
-  const img=element('img');img.src=thumb(song.id);img.alt='';
-  img.onerror=()=>{img.onerror=null;img.src='https://i.ytimg.com/vi/'+song.id+'/mqdefault.jpg'};
-  b.append(img,element('span','',song.title.split('|')[0].trim()||song.title));
-  b.addEventListener('click',()=>smartTVRailSelect(i));cards.append(b);
+ cards.replaceChildren();smartTVRailStatus();
+ $('smartTVRailPage').textContent=count?(smartTVRailPosition+1)+' / '+count:'0 / 0';
+ smartTVRailTabs().forEach((tab,i)=>{const checked=smartTVRailFilters[i]===smartTVRailFilter;tab.classList.toggle('is-filter',checked);tab.setAttribute('aria-pressed',String(checked))});
+ if(!count){
+  cards.append(element('p','tv-rail-empty','Няма избрани клипове.'));
+ }else{
+  const start=Math.max(0,Math.min(smartTVRailPosition-2,count-5));
+  for(let pos=start;pos<Math.min(start+5,count);pos++){
+   const i=smartTVRailItems[pos],song=songs[i],b=element('button','tv-rail-card'),checked=smartTVRailMarks.has(song.id);
+   b.type='button';b.dataset.railPosition=String(pos);b.setAttribute('aria-label',(checked?'Премахни отметката: ':'Отметни: ')+song.title);b.setAttribute('aria-pressed',String(checked));b.tabIndex=pos===smartTVRailPosition?0:-1;
+   b.classList.toggle('is-picked',pos===smartTVRailPosition);
+   const img=element('img');img.src=thumb(song.id);img.alt='';
+   img.onerror=()=>{img.onerror=null;img.src='https://i.ytimg.com/vi/'+song.id+'/mqdefault.jpg'};
+   b.append(img,element('span','',song.title.split('|')[0].trim()||song.title));
+   b.addEventListener('click',()=>{smartTVRailZone='cards';smartTVRailPosition=pos;smartTVRailToggle(i)});cards.append(b);
+  }
  }
- focusTV(cards.querySelector('[data-rail-position="'+smartTVRailPosition+'"]'));
+ if(doFocus)smartTVRailFocus();
+}
+function smartTVRailRefreshItems(){
+ smartTVRailItems=smartTVRailPool(smartTVRailFilter);
+ smartTVRailPosition=Math.max(0,Math.min(smartTVRailPosition,smartTVRailItems.length-1));
+}
+function smartTVRailSetFilter(category){
+ if(!smartTVRailOpen||!smartTVRailFilters.includes(category))return;
+ smartTVRailFilter=category;smartTVRailTabPosition=smartTVRailFilters.indexOf(category);smartTVRailPosition=0;
+ smartTVRailRefreshItems();smartTVRailRender();revealControls();
 }
 function smartTVRailShow(){
  if(!smartTVRailAvailable()||!$('overlay').classList.contains('open'))return false;
  if(smartTVRailOpen){revealControls();return true}
- const category=songs[current].category;
- smartTVRailItems=smartTVRailPool(category).filter(i=>songs[i].id!==songs[current].id);
- if(!smartTVRailItems.length)return false;
- smartTVRailPosition=0;smartTVRailOpen=true;
- $('smartTVRailHeading').textContent=labels[category];
- $('smartTVRail').hidden=false;$('overlay').classList.add('tv-category-rail-open');
- $('smartTVBrowse').setAttribute('aria-expanded','true');
+ if(!smartTVRailMarks.size)smartTVRailFilter=songs[current].category;
+ smartTVRailPosition=0;smartTVRailTabPosition=smartTVRailFilters.indexOf(smartTVRailFilter);smartTVRailZone='cards';
+ smartTVRailRefreshItems();smartTVRailOpen=true;
+ $('smartTVRail').hidden=false;$('overlay').classList.add('tv-category-rail-open');$('smartTVBrowse').setAttribute('aria-expanded','true');
  smartTVRailRender();revealControls();return true;
 }
-function smartTVRailSelect(i){
- if(!smartTVRailOpen||!smartTVRailAvailable()||songs[i]?.category!==songs[current]?.category)return;
- smartTVRailCategory=songs[i].category;
- queue=smartTVShuffle(smartTVRailPool(smartTVRailCategory).filter(n=>n!==i));
- queue.unshift(i);queuePos=0;
+function smartTVRailRestoreAutomatic(){
+ if(!smartTVRailActive.length)return;
+ smartTVRailActive=[];
+ queue=smartTVBuildRotation(current);queuePos=queue.indexOf(current);
+}
+function smartTVRailToggle(i){
+ if(!smartTVRailOpen||!smartTVRailAvailable()||!SMART_TV_CATEGORIES.includes(songs[i]?.category))return;
+ const id=songs[i].id;
+ if(smartTVRailMarks.has(id))smartTVRailMarks.delete(id);else smartTVRailMarks.add(id);
+ if(!smartTVRailMarks.size)smartTVRailRestoreAutomatic();
+ smartTVRailRefreshItems();smartTVRailRender();revealControls();
+}
+function smartTVRailClear(){
+ if(!smartTVRailOpen||!smartTVRailAvailable())return;
+ smartTVRailMarks.clear();smartTVRailRestoreAutomatic();
+ smartTVRailRefreshItems();smartTVRailRender();revealControls();
+}
+function smartTVRailSelectedIndices(){
+ const byId=new Map(songs.map((s,i)=>[s.id,i]));
+ return [...smartTVRailMarks].map(id=>byId.get(id)).filter(i=>Number.isInteger(i)&&SMART_TV_CATEGORIES.includes(songs[i]?.category));
+}
+function smartTVRailApply(){
+ if(!smartTVRailOpen||!smartTVRailAvailable())return;
+ const selected=smartTVRailSelectedIndices();
+ if(!selected.length){smartTVRailMarks.clear();smartTVRailRestoreAutomatic();smartTVRailHide(true);revealControls();return}
+ smartTVRailActive=selected.map(i=>songs[i].id);
+ queue=selected;queuePos=0;
  smartTVRailHide(false);$('overlay').focus({preventScroll:true});
- loadSong(i);revealControls();
+ loadSong(queue[0]);revealControls();
 }
 function smartTVRailKeys(e,key){
  if(!smartTVRailAvailable())return false;
  if(!smartTVRailOpen){
   if(key!=='ArrowDown'||!smartTVRailShow())return false;
- }else if(key==='ArrowLeft'||key==='ArrowRight'){
-  smartTVRailPosition=Math.max(0,Math.min(smartTVRailItems.length-1,smartTVRailPosition+(key==='ArrowRight'?1:-1)));
-  smartTVRailRender();revealControls();
- }else if(key==='Enter'){
-  smartTVRailSelect(smartTVRailItems[smartTVRailPosition]);
- }else if(key==='ArrowUp'||key==='ArrowDown'||BACK_KEYS.has(key)||e.keyCode===10009||e.keyCode===461){
+ }else if(BACK_KEYS.has(key)||e.keyCode===10009||e.keyCode===461){
   smartTVRailHide(true);revealControls();
+ }else if(key==='ArrowLeft'||key==='ArrowRight'){
+  const delta=key==='ArrowRight'?1:-1;
+  if(smartTVRailZone==='tabs'){smartTVRailTabPosition=Math.max(0,Math.min(smartTVRailFilters.length-1,smartTVRailTabPosition+delta));smartTVRailFocus()}
+  else if(smartTVRailZone==='actions'){smartTVRailActionPosition=Math.max(0,Math.min(1,smartTVRailActionPosition+delta));smartTVRailFocus()}
+  else{smartTVRailPosition=Math.max(0,Math.min(smartTVRailItems.length-1,smartTVRailPosition+delta));smartTVRailRender()}
+  revealControls();
+ }else if(key==='ArrowUp'||key==='ArrowDown'){
+  if(key==='ArrowUp'){
+   if(smartTVRailZone==='tabs'){smartTVRailHide(true);revealControls();e.preventDefault();e.stopPropagation();return true}
+   smartTVRailZone=smartTVRailZone==='actions'&&smartTVRailItems.length?'cards':'tabs';
+  }else if(smartTVRailZone==='tabs')smartTVRailZone=smartTVRailItems.length?'cards':'actions';
+  else if(smartTVRailZone==='cards'){smartTVRailZone='actions';smartTVRailActionPosition=0}
+  smartTVRailFocus();revealControls();
+ }else if(key==='Enter'){
+  if(smartTVRailZone==='tabs')smartTVRailSetFilter(smartTVRailFilters[smartTVRailTabPosition]);
+  else if(smartTVRailZone==='actions'){if(smartTVRailActionPosition===0)smartTVRailApply();else smartTVRailClear()}
+  else smartTVRailToggle(smartTVRailItems[smartTVRailPosition]);
  }else{
   if(key==='MediaTrackNext'||key==='MediaTrackPrevious')smartTVRailHide(false);
   return false;
@@ -988,6 +1079,9 @@ function smartTVRailKeys(e,key){
  e.preventDefault();e.stopPropagation();return true;
 }
 $('smartTVBrowse').addEventListener('click',smartTVRailShow);
+smartTVRailTabs().forEach((tab,i)=>tab.addEventListener('click',()=>{smartTVRailZone='tabs';smartTVRailSetFilter(smartTVRailFilters[i])}));
+$('smartTVRailPlay').addEventListener('click',()=>{smartTVRailZone='actions';smartTVRailActionPosition=0;smartTVRailApply()});
+$('smartTVRailClear').addEventListener('click',()=>{smartTVRailZone='actions';smartTVRailActionPosition=1;smartTVRailClear()});
 
 let smartCatalogueRefreshPromise=null;
 let smartTVStarting=false;
@@ -1003,19 +1097,17 @@ async function smartTVStart(){
   queue=order;queuePos=0;
  }finally{smartTVStarting=false}
 }
-function openPlayer(i,asLive){smartTVRailCategory=null;smartTVRailHide(false);stopPreview();returnFocus=document.activeElement;current=i;setMode(asLive);queue=asLive?smartTVBuildRotation(i):songs.map((_,j)=>j);queuePos=queue.indexOf(i);$('overlay').classList.add('open');document.body.style.overflow='hidden';loadSong(i);$('overlay').focus({preventScroll:true});syncFullscreenButton();revealControls()}
-function loadSong(i){const railWasOpen=smartTVRailOpen;smartTVRailHide(false);if(railWasOpen)$('overlay').focus({preventScroll:true});smartArmPlayback(songs[i].id);current=i;smartTVRailSync();queuePos=queue.indexOf(i);const s=songs[i];$('nowTitle').textContent=s.title;$('youtubeLink').href='https://www.youtube.com/watch?v='+s.id;if(apiReady&&window.YT&&YT.Player){if(!player){player=new YT.Player('player',{width:'100%',height:'100%',videoId:s.id,playerVars:{playsinline:1,rel:0,origin:location.protocol.startsWith('http')?location.origin:undefined},events:{onStateChange:onStateChange,onError:onPlayerError}})}else{player.loadVideoById(s.id)}}else{const holder=$('player');holder.replaceChildren();const f=element('iframe');f.src='https://www.youtube-nocookie.com/embed/'+s.id+'?autoplay=1&rel=0';f.title=s.title;f.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';f.allowFullscreen=true;f.style.cssText='width:100%;height:100%;border:0';holder.append(f)}}
+function openPlayer(i,asLive){smartTVRailReset();stopPreview();returnFocus=document.activeElement;current=i;setMode(asLive);queue=asLive?smartTVBuildRotation(i):songs.map((_,j)=>j);queuePos=queue.indexOf(i);$('overlay').classList.add('open');document.body.style.overflow='hidden';loadSong(i);$('overlay').focus({preventScroll:true});syncFullscreenButton();revealControls()}
+function loadSong(i){smartArmPlayback(songs[i].id);current=i;smartTVRailSync();queuePos=queue.indexOf(i);const s=songs[i];$('nowTitle').textContent=s.title;$('youtubeLink').href='https://www.youtube.com/watch?v='+s.id;if(apiReady&&window.YT&&YT.Player){if(!player){player=new YT.Player('player',{width:'100%',height:'100%',videoId:s.id,playerVars:{playsinline:1,rel:0,origin:location.protocol.startsWith('http')?location.origin:undefined},events:{onStateChange:onStateChange,onError:onPlayerError}})}else{player.loadVideoById(s.id)}}else{const holder=$('player');holder.replaceChildren();const f=element('iframe');f.src='https://www.youtube-nocookie.com/embed/'+s.id+'?autoplay=1&rel=0';f.title=s.title;f.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';f.allowFullscreen=true;f.style.cssText='width:100%;height:100%;border:0';holder.append(f)}}
 function onStateChange(e){if(e.data===YT.PlayerState.PLAYING&&smartPlaybackPending&&smartPlaybackVideoId===songs[current]?.id){smartPlaybackPending=false;smartRecordPlayback(smartPlaybackVideoId)}if(e.data===YT.PlayerState.ENDED&&live)nextSong()}
 function onPlayerError(){/* Some videos may disable embedding. The YouTube link remains available. */}
 function nextSong(){
  if(live){
   if(!queue.length)return;
-  if(smartTVRailDevice&&smartTVRailCategory&&queuePos>=queue.length-1){
-   const same=smartTVShuffle(smartTVRailPool(smartTVRailCategory));
-   if(!same.length)return;
-   if(same.length>1&&same[0]===current)same.push(same.shift());
-   queue=same;queuePos=-1;
-  }else if(queuePos>=queue.length-1){
+  if(smartTVRailDevice&&smartTVRailActive.length){
+   loadSong(queue[(queuePos+1)%queue.length]);return;
+  }
+  if(queuePos>=queue.length-1){
    const lastCat=songs[current]?.category;
    queue=smartTVBuildRotation();
    // Avoid repeating the same clip at the boundary; prefer a new category.
