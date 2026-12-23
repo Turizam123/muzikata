@@ -665,6 +665,15 @@ html.angel-gift-app .smart-mobile-bar #smartGiftAppButton:active svg{animation:n
 }
 @media(prefers-reduced-motion:reduce){html.angel-gift-app .smart-mobile-bar #smartGiftAppButton svg{animation:none}}
 </style>
+<style id="angel-gift-choice-style">
+#angelGiftChoice{width:min(calc(100% - 24px),420px);border:1px solid #d6ad6477;border-radius:22px;background:#17151a;color:#fff4dc;padding:20px;box-shadow:0 12px 70px #000b}
+#angelGiftChoice::backdrop{background:#000a;backdrop-filter:blur(5px)}
+#angelGiftChoice h2{color:#e5c27e;margin:0 0 16px;font-size:21px}
+#angelGiftChoice a{display:block;color:#f5d38b;text-decoration:none;border:1px solid #d5ab584a;background:#d1a3530c;border-radius:14px;padding:15px;margin-top:12px}
+#angelGiftChoice a strong{display:block;font-size:16px}
+#angelGiftChoice a small{display:block;color:#d9d1c0;margin-top:4px}
+#angelGiftChoice button{display:block;width:100%;margin-top:16px;padding:12px;border:1px solid #d6ad6444;background:transparent;border-radius:12px;color:#d9d1c0}
+</style>
 </head><body>
 <header><a class="brand" href="https://angeluzunov.site/" aria-label="Основен сайт"><img src="https://angeluzunov.site/AU_favicon.png" alt="AU"><div><strong>ANGEL <span id="angelDeviceWord">SMART</span></strong><small>ОФИЦИАЛНА МУЗИКАЛНА ПЛАТФОРМА</small></div></a><nav class="nav" aria-label="Главно меню"><button id="homeNav" class="active">Начало</button><button id="liveNav">▶ TV канал</button><button id="searchNav">⌕ Търсене</button><a href="https://angeluzunov.site/angel-uzunov-songs-v4.html">Каталог</a><a href="https://angeluzunov.site/fan-zone.html">Фен зона</a></nav><span id="clock" class="clock"></span><button id="angelPushControl" type="button" aria-label="Включи известия" aria-pressed="false" title="Известия ANGEL SMART"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="angelPushCount" aria-label="Брой абонати">0</span></button></header>
 <div id="searchPanel" class="search-panel"><label for="search">Търси песен</label><div><input id="search" type="search" autocomplete="off" placeholder="Въведи заглавие..."></div></div>
@@ -1328,6 +1337,12 @@ window.onYouTubeIframeAPIReady=function(){apiReady=true};const api=document.crea
  <button type="button" data-smart-action="close">✕ Затвори менюто</button>
 </div>
 
+<dialog id="angelGiftChoice" aria-labelledby="angelGiftChoiceTitle">
+<h2 id="angelGiftChoiceTitle">ANGEL GIFT</h2>
+<a href="https://angeluzunov.site/gift.html"><strong>ANGEL GIFT</strong><small>Изпрати музикална картичка на любим човек.</small></a>
+<a href="https://angeluzunov.site/support.html"><strong>ANGEL SUPPORT</strong><small>Подкрепи Ангел Узунов с виртуален подарък.</small></a>
+<form method="dialog"><button type="submit">Затвори</button></form>
+</dialog>
 <script id="angel-mobile-navigation-script">
 (()=>{'use strict';
  const sheet=document.getElementById('smartMobileSheet'),shade=document.getElementById('smartMobileShade'),menuBtn=document.querySelector('.smart-mobile-bar [data-smart-action="menu"]');
@@ -1340,7 +1355,7 @@ window.onYouTubeIframeAPIReady=function(){apiReady=true};const api=document.crea
   if(action==='menu'){sheet.classList.contains('open')?close():open();return}
   close();
   if(action==='close')return;
-  if(action==='gift'){window.location.assign('https://angeluzunov.site/gift.html');return}
+  if(action==='gift'){document.getElementById('angelGiftChoice').showModal();return}
   if(action==='home'){invoke('homeNav');window.scrollTo({top:0,behavior:'smooth'})}
   if(action==='categories'){invoke('homeNav');requestAnimationFrame(()=>setTimeout(()=>document.getElementById('categories')?.scrollIntoView({behavior:'smooth',block:'start'}),80))}
   if(action==='tv')invoke('liveNav');
